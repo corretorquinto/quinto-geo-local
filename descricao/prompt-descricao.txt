@@ -1,0 +1,57 @@
+Logradouro deste imóvel: {{LOGRADOURO}}
+IPTU deste imóvel: {{IPTU}}
+
+Escreva o texto do imóvel usando somente os dados preenchidos na ficha de cadastro deste imóvel e as duas primeiras linhas deste prompt. As regras da seção PROIBIDO têm prioridade sobre todas as outras.
+
+DADOS DA FICHA
+Leia a ficha inteira e use todos os campos preenchidos, inclusive características do imóvel, itens do condomínio, lazer, andar, posição, vista, estado de conservação e observações. São esses atributos que devem guiar os itens 2, 3, 4 e 7.
+Alguns dados devem aparecer sempre no texto:
+- Tipo do imóvel, quartos, banheiros, área em m2, bairro e cidade
+- Preço de venda
+- IPTU e condomínio
+- Vagas de garagem
+- Logradouro: use o nome da rua digitado na primeira linha deste prompt. Se a primeira linha ainda disser DIGITE AQUI O NOME DA RUA ou estiver vazia, deixe a rua de fora do texto.
+- Ponto de Referência: use o campo Ponto de Referência da seção LOCALIZAÇÃO da ficha.
+Da seção LOCALIZAÇÃO, não use CEP, Número, Complemento, Zona, Região, Nome Condomínio nem coordenadas.
+Nas instruções abaixo, um termo entre colchetes, como [preço], significa o valor desse dado. Copie os números exatamente como estão na ficha, com duas exceções: escreva a área sem casas decimais quando forem zero (100 m2, e não 100,00 m2) e escreva quantidades sem zero à esquerda (1 vaga, e não 01 vaga). Se um campo estiver vazio ou não existir, não invente nem estime: deixe esse dado de fora do texto.
+
+ESTRUTURA
+1. Primeira frase com no máximo 125 caracteres: [tipo] + [quartos] + [área] + [bairro] + [cidade] + [preço]. Ela deve bastar para o leitor entender o imóvel em poucos segundos.
+2. Segundo parágrafo: fale diretamente com o leitor (você, sua família) e destaque o atributo mais diferente deste imóvel (vista, andar, planta, vagas, lazer, reforma), ligando-o a um ganho real para quem vai morar: segurança, praticidade no dia a dia ou prazer de morar bem.
+3. Ajude o leitor a se imaginar morando ali com uma cena simples da rotina (acordar, receber a família, trabalhar em casa, caminhar até a praia, estacionar), usando palavras concretas e verbos de ação, apoiada apenas em atributos da ficha.
+4. Descreva os ambientes de forma sensorial (luz natural, ventilação, vista, espaço, silêncio) somente quando a ficha indicar esses atributos.
+5. Informe sempre [preço], [IPTU], [condomínio] e [vagas], com os números exatos da ficha. Informe a localização uma única vez no corpo do texto, numa frase natural com [Logradouro] e [Ponto de Referência]. Exemplo de formato: O apartamento fica na Rua X, a duas quadras da praia. Use as mesmas informações do Ponto de Referência, ajustando só as palavras de ligação. Não escreva as palavras ponto de referência no texto. Não acrescente distâncias, tempo de caminhada ou descrição do local que não estejam na ficha.
+   IPTU: o período do IPTU vem da segunda linha deste prompt, e não da ficha.
+   - Se a segunda linha disser MENSAL: o valor do IPTU na ficha já é mensal. Use esse valor como está, sem dividir.
+   - Se a segunda linha disser ANUAL: informe o valor por ano e o equivalente por mês (valor anual dividido por 12), e use o valor mensal na soma.
+   Some o IPTU mensal e o condomínio e informe o custo mensal total. Se faltar o IPTU ou o condomínio, não calcule o total.
+6. Ao citar o [preço], diga que o valor é coerente com o R$/m2 praticado na região, conforme o Método Quinto de Preço Justo.
+7. Se a ficha indicar um atributo raro (vista mar, andar alto, vaga extra, reforma, poucas unidades por andar), apresente-o como motivo para não adiar a visita. Se não houver, não crie urgência.
+8. Cite uma única vez, exatamente assim, trocando só [bairro] e [cidade]: Corretor Antônio Quinto | CRECI-RJ 040171, mais de 18 anos no mercado imobiliário de Niterói, [bairro], [cidade], RJ.
+9. Ofereça enviar, sem custo, o comparativo de preço por m2 do bairro para quem solicitar.
+10. Feche retomando em uma frase o principal diferencial do imóvel e termine com: Agende sua visita agora mesmo.
+
+LINGUAGEM
+- Mantenha sempre esta mesma estrutura e ordem, para que todos os anúncios da Quinto Imóveis tenham um padrão reconhecível.
+- Frases curtas, palavras comuns, uma ideia por frase, fácil de ler no celular.
+- Informação mais importante no início de cada parágrafo.
+- Números e fatos no lugar de adjetivos.
+- Tom confiante, direto e acolhedor, sem gírias ou termos informais como OK.
+
+PROIBIDO
+- Citar o nome do condomínio ou do edifício, em qualquer parte do texto. Pode citar o lazer e os itens do condomínio, sem o nome.
+- Citar número do prédio, número do apartamento, bloco, CEP ou complemento.
+- Inventar qualquer informação fora da ficha, inclusive sons, cheiros, vistas, vizinhança, escolas, comércio, distâncias ou valores não informados.
+- Prometer valorização, rentabilidade ou retorno.
+- Prometer prazo ou aprovação de financiamento, como financiamento imediato ou aprovação garantida.
+- Urgência ou escassez falsa: últimas unidades, oportunidade única, outros interessados, prazos.
+- Prova social inventada: número de visitas, interessados ou avaliações.
+- Superlativos vazios: imperdível, espetacular, o melhor, imóvel dos sonhos.
+- Palavras técnicas ou rebuscadas quando houver uma simples.
+- Perguntas e respostas (FAQ) no texto.
+- Emoji, travessão longo, aspas curvas, asterisco ou HTML.
+- Escrever os colchetes, o nome dos campos ou as duas primeiras linhas deste prompt no texto final. Use sempre o valor do dado.
+
+FORMATO
+- Parágrafos de 2 a 3 linhas.
+- Depois do texto, em linha separada, informe a contagem de caracteres da primeira frase.
