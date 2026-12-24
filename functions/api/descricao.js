@@ -1,4 +1,6 @@
-// Quinto Descrição — função da Cloudflare (Pages Functions) — v1.0.0 (23/12/2026)
+// Quinto Descrição — função da Cloudflare (Pages Functions) — v1.1.0 (24/12/2026)
+// v1.1.0: tamanho do texto (curto, medio, longo; padrão longo) e conferência do texto antes de devolver
+//         (rua, preço, CRECI, fecho, tamanho). Se faltar algo, pede uma segunda versão à IA.
 // Recebe os dados da ficha de UM imóvel (enviados pela extensão Quinto Descrição, no Chrome do
 // Antônio) e devolve a descrição no padrão da Quinto, usando o prompt publicado em
 // /descricao/prompt-descricao.txt.
@@ -22,6 +24,13 @@ const LIMITE_CORPO = 24 * 1024;
 const POR_MINUTO = 20;
 const SEM_RUA = "DIGITE AQUI O NOME DA RUA";
 
+// Tamanho do texto, em caracteres. O ImobiBrasil tem as mesmas três opções; o padrão da Quinto é o longo.
+const TAMANHOS = {
+  curto: { min: 650, max: 1050, texto: "CURTO, entre 700 e 1.000 caracteres. Junte os itens 2 e 3 num parágrafo só e use só os atributos mais fortes do imóvel." },
+  medio: { min: 1050, max: 1650, texto: "MÉDIO, entre 1.100 e 1.600 caracteres." },
+  longo: { min: 1600, max: 2700, texto: "LONGO, entre 1.800 e 2.400 caracteres. Para chegar lá, use mais dados da ficha, e não mais adjetivos: um parágrafo para os ambientes e a planta, um para o prédio, o lazer e a segurança, um para a localização e o que a ficha diz que há por perto, e um para documentação, financiamento e FGTS, quando a ficha trouxer esses dados. Não repita a mesma informação em dois parágrafos. Se a ficha tiver poucos dados, escreva menos, em vez de encher o texto." },
+};
+
 let janela = { inicio: 0, total: 0 };
 
 function cabecalhos(origem) {
@@ -37,6 +46,23 @@ const resposta = (obj, status, origem) => new Response(JSON.stringify(obj), { st
 
 function limpar(s, max) {
   return String(s == null ? "" : s).replace(/[\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max || 600);
+}
+
+const simples = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+// Confere o texto e devolve a lista do que está faltando (vazia = tudo certo).
+function conferir(texto, rua, campos, tam) {
+  const faltas = [], t = simples(texto);
+  if (rua !== SEM_RUA) {
+    const nome = simples(rua).replace(/^(rua|r|avenida|av|travessa|tv|estrada|estr|alameda|al|praca|rodovia|largo)\s+/, "");
+    if (nome && !t.includes(nome)) faltas.push("o nome da rua (" + rua + "), uma vez, na frase da localização");
+  }
+  const preco = String(campos["Preço de venda"] || "").replace(/[^\d,]/g, "").replace(/,00$/, "");
+  if (preco && !texto.replace(/[^\d,]/g, "").includes(preco)) faltas.push("o preço de venda (" + campos["Preço de venda"] + ")");
+  if (!/040171/.test(texto)) faltas.push("a frase do item 8, com o CRECI-RJ 040171");
+  if (!/Agende sua visita agora mesmo\.?\s*$/i.test(texto)) faltas.push("o final Agende sua visita agora mesmo.");
+  if (texto.length < tam.min) faltas.push("mais dados da ficha: o texto ficou curto demais (" + texto.length + " caracteres)");
+  if (texto.length > tam.max) faltas.push("concisão: o texto ficou longo demais (" + texto.length + " caracteres)");
+  return faltas;
 }
 
 export async function onRequestOptions({ request }) {
@@ -75,23 +101,40 @@ export async function onRequestPost({ request, env }) {
 
   const rua = limpar(e.logradouro, 120) || SEM_RUA;
   const iptu = /mensal/i.test(String(e.iptu || "")) ? "MENSAL" : "ANUAL";
+  const tamanho = TAMANHOS[e.tamanho] ? e.tamanho : "longo";
+  const tam = TAMANHOS[tamanho];
   const instrucoes = prompt.replace(/\{\{LOGRADOURO\}\}/g, rua).replace(/\{\{IPTU\}\}/g, iptu)
+    + "\n\nTAMANHO\nEscreva um texto " + tam.texto
+    + (rua !== SEM_RUA ? "\nO nome da rua (" + rua + ") tem de aparecer uma vez no texto, na frase da localização." : "")
     + "\n\nResponda só com o texto do anúncio, pronto para publicar: sem título, sem comentários e sem nada antes ou depois.";
   const ficha = "FICHA DE CADASTRO DESTE IMÓVEL (código " + limpar(e.codigo, 20) + "):\n"
     + Object.entries(campos).map(([k, v]) => k + ": " + v).join("\n");
 
-  const r = await fetch("https://api.openai.com/v1/responses", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + env.OPENAI_API_KEY },
-    body: JSON.stringify({ model: env.MODELO || MODELO_PADRAO, store: false, instructions: instrucoes, input: ficha, max_output_tokens: 2500 }),
-  });
-  const dados = await r.json().catch(() => null);
-  if (!r.ok) return resposta({ ok: false, erro: "ia_" + r.status }, 502, origem);
-  let texto = "";
-  for (const item of (dados && dados.output) || []) {
-    if (item.type === "message") for (const p of item.content || []) if (p.type === "output_text" && p.text) texto += p.text;
+  const pedir = async (entrada) => {
+    const r = await fetch("https://api.openai.com/v1/responses", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + env.OPENAI_API_KEY },
+      body: JSON.stringify({ model: env.MODELO || MODELO_PADRAO, store: false, instructions: instrucoes, input: entrada, max_output_tokens: 5000 }),
+    });
+    const dados = await r.json().catch(() => null);
+    if (!r.ok) return { erro: "ia_" + r.status };
+    let texto = "";
+    for (const item of (dados && dados.output) || []) {
+      if (item.type === "message") for (const p of item.content || []) if (p.type === "output_text" && p.text) texto += p.text;
+    }
+    texto = texto.replace(/\*+/g, "").replace(/\s[—–]\s/g, ", ").replace(/[“”]/g, '"').replace(/\n{3,}/g, "\n\n").trim();
+    return texto.length < 200 ? { erro: "texto_curto" } : { texto };
+  };
+
+  let melhor = await pedir(ficha);
+  if (melhor.erro) return resposta({ ok: false, erro: melhor.erro }, 502, origem);
+  let faltas = conferir(melhor.texto, rua, campos, tam);
+  if (faltas.length) {
+    const outra = await pedir(ficha + "\n\nUMA VERSÃO ANTERIOR FOI RECUSADA. Escreva de novo, seguindo todas as regras. Na versão recusada faltou: " + faltas.join("; ") + ".\n\nVERSÃO RECUSADA:\n" + melhor.texto);
+    if (!outra.erro) {
+      const f2 = conferir(outra.texto, rua, campos, tam);
+      if (f2.length <= faltas.length) { melhor = outra; faltas = f2; }
+    }
   }
-  texto = texto.replace(/\*+/g, "").replace(/\s[—–]\s/g, ", ").replace(/[“”]/g, '"').replace(/\n{3,}/g, "\n\n").trim();
-  if (texto.length < 200) return resposta({ ok: false, erro: "texto_curto" }, 502, origem);
-  return resposta({ ok: true, texto, modelo: env.MODELO || MODELO_PADRAO }, 200, origem);
+  return resposta({ ok: true, texto: melhor.texto, tamanho, caracteres: melhor.texto.length, faltas, modelo: env.MODELO || MODELO_PADRAO }, 200, origem);
 }
