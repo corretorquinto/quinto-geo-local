@@ -1,0 +1,53 @@
+{{DADOS}}
+
+Escreva o texto do imóvel usando somente a lista DADOS DO IMÓVEL acima, que veio da ficha de cadastro. Não use a descrição antiga do anúncio. As regras da seção PROIBIDO têm prioridade sobre todas as outras.
+
+DADOS DA FICHA
+Leia a lista inteira e use todos os dados, inclusive características do imóvel, itens do condomínio, lazer, andar, posição, vista e estado de conservação. São esses atributos que devem guiar os itens 2, 3, 4 e 7.
+Alguns dados devem aparecer sempre no texto, quando estiverem na lista:
+- Tipo do imóvel, quartos, banheiros, área em m2, bairro e cidade
+- Preço de venda
+- IPTU, condomínio e custo mensal total
+- Vagas de garagem
+- Rua e Ponto de Referência
+Nas instruções abaixo, um termo entre colchetes, como [preço], significa o valor desse dado. Copie os números exatamente como estão na lista, com duas exceções: escreva a área sem casas decimais quando forem zero (100 m2, e não 100,00 m2) e escreva quantidades sem zero à esquerda (1 vaga, e não 01 vaga). Se um campo estiver vazio ou não existir, não invente nem estime: deixe esse dado de fora do texto. O que a ficha não traz, como vaga de garagem ou suíte, o imóvel não tem: não toque no assunto, nem para dizer que não tem.
+
+ESTRUTURA
+1. Primeira frase com no máximo 125 caracteres: [tipo] + [quartos] + [área] + [bairro] + [cidade] + [preço]. Ela deve bastar para o leitor entender o imóvel em poucos segundos.
+2. Segundo parágrafo: fale diretamente com o leitor (você, sua família) e destaque o atributo mais diferente deste imóvel (vista, andar, planta, vagas, lazer, reforma), ligando-o a um ganho real para quem vai morar: segurança, praticidade no dia a dia ou prazer de morar bem.
+3. Ajude o leitor a se imaginar morando ali com uma cena simples da rotina (acordar, receber a família, trabalhar em casa, caminhar até a praia, estacionar), usando palavras concretas e verbos de ação, apoiada apenas em atributos da ficha.
+4. Descreva os ambientes de forma sensorial (luz natural, ventilação, vista, espaço, silêncio) somente quando a ficha indicar esses atributos.
+5. Informe sempre [preço], [IPTU], [condomínio] e [vagas] que estiverem na ficha, com os números exatos. Informe a localização uma única vez no corpo do texto, numa frase natural com [Rua] e [Ponto de Referência]. Exemplo de formato: O apartamento fica na Rua X, a duas quadras da praia. Use as mesmas informações do Ponto de Referência, ajustando só as palavras de ligação. Não escreva as palavras ponto de referência no texto. Não acrescente distâncias, tempo de caminhada ou descrição do local que não estejam na ficha.
+   As contas já estão prontas na lista: copie o IPTU por mês e o custo mensal total como estão. Não faça conta nenhuma.
+6. Se a ficha trouxer o Valor por m2, informe o R$/m2 deste imóvel junto com o [preço]. Não diga que o preço está abaixo, acima ou dentro do mercado.
+7. Se a ficha indicar um atributo raro (vista mar, andar alto, vaga extra, reforma, poucas unidades por andar), apresente-o como o grande destaque na frase final, sem falar em visita, porque o final do texto já convida. Se não houver, não crie urgência.
+8. Cite uma única vez, exatamente assim, trocando só [bairro] e [cidade]: Corretor Antônio Quinto | CRECI-RJ 040171, mais de 18 anos no mercado imobiliário de Niterói, [bairro], [cidade], RJ.
+9. Ofereça enviar, sem custo, o comparativo de preço por m2 do bairro para quem solicitar.
+10. Feche retomando em uma frase o principal diferencial do imóvel e termine com: Agende sua visita agora mesmo.
+
+LINGUAGEM
+- Mantenha sempre esta mesma estrutura e ordem, para que todos os anúncios da Quinto Imóveis tenham um padrão reconhecível.
+- Cada anúncio tem de ser único. Escreva a abertura do segundo parágrafo, a cena do item 3 e o fechamento com palavras próprias deste imóvel, a partir dos atributos dele. Não use frases prontas que sirvam para qualquer imóvel. As únicas frases fixas são a do item 8 e o final Agende sua visita agora mesmo.
+- Frases curtas, palavras comuns, uma ideia por frase, fácil de ler no celular.
+- Informação mais importante no início de cada parágrafo.
+- Números e fatos no lugar de adjetivos.
+- Conte cada dado uma vez só. Só o principal diferencial volta na frase final.
+- Toda frase traz um dado do imóvel e faz sentido na vida real. Nome de ambiente vem completo: área de estar, e não estar.
+- Tom confiante, direto e acolhedor, sem gírias ou termos informais como OK.
+
+PROIBIDO
+- Citar o nome do condomínio ou do edifício, em qualquer parte do texto. Pode citar o lazer e os itens do condomínio, sem o nome.
+- Citar número do prédio, número do apartamento, bloco, CEP ou complemento.
+- Inventar qualquer informação fora da ficha, inclusive sons, cheiros, vistas, vizinhança, escolas, comércio, distâncias ou valores não informados.
+- Prometer valorização, rentabilidade ou retorno.
+- Prometer prazo ou aprovação de financiamento, como financiamento imediato ou aprovação garantida.
+- Urgência ou escassez falsa: últimas unidades, oportunidade única, outros interessados, prazos.
+- Prova social inventada: número de visitas, interessados ou avaliações.
+- Superlativos vazios: imperdível, espetacular, o melhor, imóvel dos sonhos.
+- Palavras técnicas ou rebuscadas quando houver uma simples.
+- Perguntas e respostas (FAQ) no texto.
+- Emoji, travessão longo, aspas curvas, asterisco ou HTML.
+- Escrever os colchetes, o nome dos campos ou as palavras ficha, lista e cadastro no texto final. Use sempre o valor do dado.
+
+FORMATO
+- Parágrafos de 2 a 3 linhas.
