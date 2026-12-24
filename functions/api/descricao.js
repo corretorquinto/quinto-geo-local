@@ -31,7 +31,7 @@ const SEM_RUA = "DIGITE AQUI O NOME DA RUA";
 const TAMANHOS = {
   curto: { min: 600, max: 1200, texto: "CURTO, entre 800 e 1.100 caracteres. Junte os itens 2 e 3 num parágrafo só e use só os atributos mais fortes do imóvel." },
   medio: { min: 900, max: 1650, texto: "MÉDIO, entre 1.100 e 1.600 caracteres." },
-  longo: { min: 1250, max: 2600, texto: "LONGO, de até 2.300 caracteres. Use todos os dados da ficha, e não mais adjetivos: um parágrafo para os ambientes e a planta, um para o prédio, o lazer e a segurança, um para a localização e o que a ficha diz que há por perto, e um para documentação, financiamento e FGTS, quando a ficha trouxer esses dados. O tamanho depende dos dados: com poucos dados, o texto certo fica entre 1.300 e 1.700 caracteres. Nunca complete com frase vazia." },
+  longo: { min: 1100, max: 2600, texto: "LONGO, de até 2.300 caracteres. Use todos os dados da ficha, e não mais adjetivos: um parágrafo para os ambientes e a planta, um para o prédio, o lazer e a segurança, um para a localização e o que a ficha diz que há por perto, e um para documentação, financiamento e FGTS, quando a ficha trouxer esses dados. O tamanho depende dos dados: com poucos dados, o texto certo fica entre 1.300 e 1.700 caracteres. Nunca complete com frase vazia." },
 };
 
 let janela = { inicio: 0, total: 0 };
