@@ -26,9 +26,9 @@ const SEM_RUA = "DIGITE AQUI O NOME DA RUA";
 
 // Tamanho do texto, em caracteres. O ImobiBrasil tem as mesmas três opções; o padrão da Quinto é o longo.
 const TAMANHOS = {
-  curto: { min: 650, max: 1050, texto: "CURTO, entre 700 e 1.000 caracteres. Junte os itens 2 e 3 num parágrafo só e use só os atributos mais fortes do imóvel." },
+  curto: { min: 700, max: 1200, texto: "CURTO, entre 800 e 1.100 caracteres. Junte os itens 2 e 3 num parágrafo só e use só os atributos mais fortes do imóvel." },
   medio: { min: 1050, max: 1650, texto: "MÉDIO, entre 1.100 e 1.600 caracteres." },
-  longo: { min: 1600, max: 2700, texto: "LONGO, entre 1.800 e 2.400 caracteres. Para chegar lá, use mais dados da ficha, e não mais adjetivos: um parágrafo para os ambientes e a planta, um para o prédio, o lazer e a segurança, um para a localização e o que a ficha diz que há por perto, e um para documentação, financiamento e FGTS, quando a ficha trouxer esses dados. Não repita a mesma informação em dois parágrafos. Se a ficha tiver poucos dados, escreva menos, em vez de encher o texto." },
+  longo: { min: 1500, max: 2600, texto: "LONGO, entre 1.700 e 2.300 caracteres. Para chegar lá, use mais dados da ficha, e não mais adjetivos: um parágrafo para os ambientes e a planta, um para o prédio, o lazer e a segurança, um para a localização e o que a ficha diz que há por perto, e um para documentação, financiamento e FGTS, quando a ficha trouxer esses dados. Se a ficha tiver poucos dados, escreva menos, em vez de encher o texto." },
 };
 
 let janela = { inicio: 0, total: 0 };
@@ -60,6 +60,8 @@ function conferir(texto, rua, campos, tam) {
   if (preco && !texto.replace(/[^\d,]/g, "").includes(preco)) faltas.push("o preço de venda (" + campos["Preço de venda"] + ")");
   if (!/040171/.test(texto)) faltas.push("a frase do item 8, com o CRECI-RJ 040171");
   if (!/Agende sua visita agora mesmo\.?\s*$/i.test(texto)) faltas.push("o final Agende sua visita agora mesmo.");
+  if (/\bficha\b|\bcadastr|conforme (as )?informa|\binformad[oa]s?\b/i.test(texto)) faltas.push("falar só do imóvel: o texto citou a ficha ou o cadastro");
+  if (/\?/.test(texto) && (texto.match(/\?/g) || []).length >= 2) faltas.push("tirar as perguntas do texto");
   if (texto.length < tam.min) faltas.push("mais dados da ficha: o texto ficou curto demais (" + texto.length + " caracteres)");
   if (texto.length > tam.max) faltas.push("concisão: o texto ficou longo demais (" + texto.length + " caracteres)");
   return faltas;
@@ -105,6 +107,9 @@ export async function onRequestPost({ request, env }) {
   const tam = TAMANHOS[tamanho];
   const instrucoes = prompt.replace(/\{\{LOGRADOURO\}\}/g, rua).replace(/\{\{IPTU\}\}/g, iptu)
     + "\n\nTAMANHO\nEscreva um texto " + tam.texto
+    + "\nCada dado do imóvel aparece uma vez só (sol, ventilação, elevador, bairros e pontos próximos também); só o principal diferencial pode voltar na frase final. Se o Ponto de Referência e as características citarem o mesmo lugar, cite o lugar uma vez."
+    + "\nToda frase traz um dado do imóvel. Não escreva frase que sirva para qualquer imóvel, como dizer que uma informação facilita a compra."
+    + "\nO leitor não conhece a ficha: nunca escreva ficha, cadastro, informado nem conforme as informações."
     + (rua !== SEM_RUA ? "\nO nome da rua (" + rua + ") tem de aparecer uma vez no texto, na frase da localização." : "")
     + "\n\nResponda só com o texto do anúncio, pronto para publicar: sem título, sem comentários e sem nada antes ou depois.";
   const ficha = "FICHA DE CADASTRO DESTE IMÓVEL (código " + limpar(e.codigo, 20) + "):\n"
