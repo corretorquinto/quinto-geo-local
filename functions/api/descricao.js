@@ -101,6 +101,7 @@ function repetidos(texto) {
 // Pequenos consertos certos de português.
 const consertar = (t) => t
   .replace(/,\s+((?:uma|duas|três|quatro|cinco|seis|\d+)\s+(?:quadras?|metros|minutos)\b)/gi, ", a $1")
+  .replace(/\b(organizar|separar|dividir|montar)\s+(?:o\s+)?estar\s+e\s+(?:as\s+|o\s+)?(refeições|jantar)(?=[\s,.;])/gi, (m, v, x) => (/^[A-Z]/.test(v) ? "Separar" : "separar") + " a área de estar da área de " + x.toLowerCase())
   .replace(/\bCampo São Bento\b/g, "Campo de São Bento");
 
 // Confere o texto e devolve a lista do que está faltando (vazia = tudo certo).
@@ -113,7 +114,7 @@ function conferir(texto, rua, campos, tam) {
   const preco = String(campos["Preço de venda"] || "").replace(/[^\d,]/g, "").replace(/,00$/, "");
   if (preco && !texto.replace(/[^\d,]/g, "").includes(preco)) faltas.push("o preço de venda (" + campos["Preço de venda"] + ")");
   if (!/Corretor Ant[ôo]nio Quinto \| CRECI-RJ 040171, mais de 18 anos no mercado/.test(texto)) faltas.push("a frase inteira: Corretor Antônio Quinto | CRECI-RJ 040171, mais de 18 anos no mercado imobiliário de Niterói, " + (campos["Bairro"] || "") + ", " + (campos["Cidade"] || "Niterói") + ", RJ.");
-  if (!/\bvocê\b|sua família|seus? /i.test(texto.split(/\n\s*\n/).slice(1, 4).join(" "))) faltas.push("falar com o leitor (você, sua família) no segundo parágrafo e trazer uma cena da rotina");
+  if (!/\b(voce|sua familia|seus?|suas?)\b/.test(simples(texto.split(/\n\s*\n/).slice(1, 4).join(" ")))) faltas.push("falar com o leitor (você, sua família) no segundo parágrafo e trazer uma cena da rotina");
   if (!/Agende sua visita agora mesmo\.?\s*$/i.test(texto)) faltas.push("o final Agende sua visita agora mesmo.");
   if (/\bficha\b|\bcadastr|conforme (as )?informa|\binformad[oa]s?\b/i.test(texto)) faltas.push("falar só do imóvel: o texto citou a ficha ou o cadastro");
   const f = simples(Object.entries(campos).map(([k, v]) => k + " " + v).join(" "));
