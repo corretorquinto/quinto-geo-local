@@ -101,7 +101,7 @@ function repetidos(texto) {
 // Pequenos consertos certos de português.
 const consertar = (t) => t
   .replace(/,\s+((?:uma|duas|três|quatro|cinco|seis|\d+)\s+(?:quadras?|metros|minutos)\b)/gi, ", a $1")
-  .replace(/\b(organizar|separar|dividir|montar)\s+(?:o\s+)?estar\s+e\s+(?:as\s+|o\s+)?(refeições|jantar)(?=[\s,.;])/gi, (m, v, x) => (/^[A-Z]/.test(v) ? "Separar" : "separar") + " a área de estar da área de " + x.toLowerCase())
+  .replace(/\b(organizar|separar|dividir|montar)\s+(?:o\s+)?estar\s+e\s+(?:as\s+|o\s+)?(refeições|jantar)(?:\s+em\s+(?:áreas|ambientes|espaços)\s+(?:distint|diferent|separad)[a-zõ]+)?(?=[\s,.;])/gi, (m, v, x) => (/^[A-Z]/.test(v) ? "Separar" : "separar") + " a área de estar da área de " + x.toLowerCase())
   .replace(/\bCampo São Bento\b/g, "Campo de São Bento");
 
 // Confere o texto e devolve a lista do que está faltando (vazia = tudo certo).
