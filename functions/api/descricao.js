@@ -146,12 +146,17 @@ export async function onRequestPost({ request, env }) {
   const ficha = "FICHA DE CADASTRO DESTE IMÓVEL (código " + limpar(e.codigo, 20) + "):\n"
     + Object.entries(campos).map(([k, v]) => k + ": " + v).join("\n");
 
+  // O Chrome encerra pedidos de extensão que passam de 30 segundos: tudo tem de caber em 26.
+  const fim = Date.now() + 26000;
+  const sobra = () => fim - Date.now();
   const pedir = async (instrucao, entrada) => {
-    const r = await fetch("https://api.openai.com/v1/responses", {
+    let r;
+    try { r = await fetch("https://api.openai.com/v1/responses", {
+      signal: AbortSignal.timeout(Math.max(1000, sobra())),
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + env.OPENAI_API_KEY },
       body: JSON.stringify({ model: env.MODELO || MODELO_PADRAO, store: false, instructions: instrucao, input: entrada, max_output_tokens: 5000 }),
-    });
+    }); } catch { return { erro: "ia_tempo" }; }
     const dados = await r.json().catch(() => null);
     if (!r.ok) return { erro: "ia_" + r.status };
     let texto = "";
@@ -171,9 +176,9 @@ export async function onRequestPost({ request, env }) {
     + (faltas && faltas.length ? "\n\nNA REVISÃO ANTERIOR FALTOU (acrescente ou corrija): " + faltas.join("; ") + "." : "")
     + "\n\nRASCUNHO:\n" + texto);
   let melhor = rascunho, faltas = conferir(rascunho.texto, rua, campos, tam);
-  const rev = await revisar(rascunho.texto, faltas);
+  const rev = sobra() > 5000 ? await revisar(rascunho.texto, faltas) : { erro: "sem_tempo" };
   if (!rev.erro) { melhor = rev; faltas = conferir(rev.texto, rua, campos, tam); }
-  if (faltas.length) {
+  if (faltas.length && sobra() > 11000) {
     const outra = await revisar(melhor.texto, faltas);
     if (!outra.erro) {
       const f2 = conferir(outra.texto, rua, campos, tam);
