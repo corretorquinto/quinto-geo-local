@@ -1,4 +1,6 @@
-// Quinto Descrição — função da Cloudflare (Pages Functions) — v1.2.0 (24/12/2026)
+// Quinto Descrição — função da Cloudflare (Pages Functions) — v1.3.0 (24/12/2026)
+// v1.3.0: só a ficha vale. O texto antigo do anúncio não vai mais para a IA; o que a ficha não traz, o imóvel não tem,
+//         e o texto não fala do assunto (nem que tem, nem que não tem).
 // v1.2.0: revisão. Uma segunda leitura compara cada frase com a ficha e tira o que foi inventado, repetido ou vazio.
 // v1.1.0: tamanho do texto (curto, medio, longo; padrão longo) e conferência do texto antes de devolver
 //         (rua, preço, CRECI, fecho, tamanho). Se faltar algo, pede uma segunda versão à IA.
@@ -60,7 +62,7 @@ O QUE FAZ ESTE ANÚNCIO VENDER, E TEM DE CONTINUAR
 Seu trabalho é corrigir, e não enxugar: não transforme o texto numa lista de dados. O texto final tem tamanho parecido com o do rascunho.
 
 LEIA FRASE POR FRASE E CORRIJA
-1. INVENTADO: fato que não está na ficha sai ou é trocado por um que está. Exemplos de invenção: um ambiente ligado a outro, amplo, silencioso, reformado, vista, distância. O ganho óbvio de um dado (luz, frescor, segurança, praticidade, outro uso para um cômodo) não é invenção.
+1. INVENTADO: fato que não está na ficha sai ou é trocado por um que está. O que a ficha não traz (vaga, suíte, varanda, lazer etc.), o imóvel não tem: não toque no assunto, nem para dizer que não tem. Exemplos de invenção: um ambiente ligado a outro, amplo, silencioso, reformado, vista, distância. O ganho óbvio de um dado (luz, frescor, segurança, praticidade, outro uso para um cômodo) não é invenção.
 2. VAZIO: frase sem dado do imóvel e sem ganho real para quem mora é trocada por uma que tenha os dois; se não houver dado, sai. Exemplos de frase vazia: "Os quartos oferecem os espaços de descanso previstos na planta", "Esses itens atendem à chegada e à saída dos moradores", "Esses dados permitem analisar a compra", "O andar alto completa a configuração".
 3. REPETIDO: cada dado é contado uma vez, no lugar em que rende mais. Podem voltar: o preço, o bairro, a cidade e, na frase final, o principal diferencial. Sol e incidência de sol são o mesmo dado. A lista de cômodos aparece uma vez.
 4. PORTUGUÊS: gramática, vírgulas, concordância e regência certas, com frases que um corretor falaria a um cliente. Nome de ambiente vem completo: área de estar, e não estar. Toda frase tem verbo principal.
@@ -78,6 +80,16 @@ Não cite o nome do condomínio ou do edifício, número do prédio, bloco nem C
 Responda só com o texto final.`;
 
 const simples = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+// Itens que só podem aparecer no texto se estiverem na ficha.
+const ITENS = [
+  ["vaga de garagem", /\b(vagas?|garage(m|ns)|estacionamento)\b/], ["suíte", /\bsuites?\b/], ["varanda", /\b(varand\w*|sacadas?)\b/],
+  ["vista", /\bvistas? (para|do|da|livre|mar|panoram)/], ["piscina", /\bpiscinas?\b/], ["academia", /\b(academia|fitness)\b/],
+  ["churrasqueira", /\bchurrasqueiras?\b/], ["salão de festas", /\bsalao de festas\b/], ["playground", /\b(playground|brinquedoteca|parquinho)\b/],
+  ["sauna", /\bsaunas?\b/], ["elevador", /\belevador(es)?\b/], ["portaria", /\b(portaria|porteiro)\b/], ["lavabo", /\blavabos?\b/],
+  ["closet", /\bclosets?\b/], ["dependência", /\bdependencias?\b/], ["terraço", /\bterracos?\b/], ["FGTS", /\bfgts\b/], ["financiamento", /\bfinancia\w*\b/],
+  ["permuta", /\bpermuta\b/], ["reforma", /\breformad[oa]s?\b/], ["quintal", /\bquintal\b/], ["armários", /\barmarios?\b/],
+];
+
 // Confere o texto e devolve a lista do que está faltando (vazia = tudo certo).
 function conferir(texto, rua, campos, tam) {
   const faltas = [], t = simples(texto);
@@ -91,6 +103,9 @@ function conferir(texto, rua, campos, tam) {
   if (!/\bvocê\b|sua família|seus? /i.test(texto.split(/\n\s*\n/).slice(1, 4).join(" "))) faltas.push("falar com o leitor (você, sua família) no segundo parágrafo e trazer uma cena da rotina");
   if (!/Agende sua visita agora mesmo\.?\s*$/i.test(texto)) faltas.push("o final Agende sua visita agora mesmo.");
   if (/\bficha\b|\bcadastr|conforme (as )?informa|\binformad[oa]s?\b/i.test(texto)) faltas.push("falar só do imóvel: o texto citou a ficha ou o cadastro");
+  const f = simples(Object.entries(campos).map(([k, v]) => k + " " + v).join(" "));
+  const foraDaFicha = ITENS.filter(([, re]) => re.test(t) && !re.test(f)).map(([n]) => n);
+  if (foraDaFicha.length) faltas.push("tirar do texto o que a ficha não traz: " + foraDaFicha.join(", ") + " (não diga que tem nem que não tem)");
   if (/\?/.test(texto) && (texto.match(/\?/g) || []).length >= 2) faltas.push("tirar as perguntas do texto");
   if (texto.length < tam.min) faltas.push("mais dados da ficha: o texto ficou curto demais (" + texto.length + " caracteres); ligue mais dados a ganhos reais para quem mora");
   if (texto.length > tam.max) faltas.push("concisão: o texto ficou longo demais (" + texto.length + " caracteres)");
@@ -119,6 +134,7 @@ export async function onRequestPost({ request, env }) {
   const campos = {};
   for (const [k, v] of Object.entries((e && e.campos) || {}).slice(0, 150)) {
     const kk = limpar(k, 60), vv = limpar(v, 900);
+    if (/^texto atual/i.test(kk)) continue; // só a ficha vale, nunca o anúncio antigo
     if (/^novo ou usado$/i.test(kk) && /^usado$/i.test(vv)) continue; // não ajuda o anúncio
     if (kk && vv) campos[kk] = vv.replace(/\b0?\d+ \((uma?|duas|dois|três|quatro|cinco)\)/gi, "$1");
   }
@@ -140,6 +156,7 @@ export async function onRequestPost({ request, env }) {
     + "\n\nTAMANHO\nEscreva um texto " + tam.texto
     + "\nCada dado do imóvel aparece uma vez só (sol, ventilação, elevador, bairros e pontos próximos também); só o principal diferencial pode voltar na frase final. Antes de escrever, divida os dados entre os parágrafos: a abertura e a cena usam no máximo dois ou três atributos, e os parágrafos seguintes trazem só os que ainda não apareceram. Se o Ponto de Referência e as características citarem o mesmo lugar, cite o lugar uma vez."
     + "\nToda frase traz um dado do imóvel. Não escreva frase que sirva para qualquer imóvel, como dizer que uma informação facilita a compra."
+    + "\nSiga só a ficha. O que ela não traz (vaga, suíte, varanda, lazer etc.), o imóvel não tem: não toque no assunto, nem para dizer que não tem."
     + "\nO leitor não conhece a ficha: nunca escreva ficha, cadastro, informado nem conforme as informações."
     + (rua !== SEM_RUA ? "\nO nome da rua (" + rua + ") tem de aparecer uma vez no texto, na frase da localização." : "")
     + "\n\nResponda só com o texto do anúncio, pronto para publicar: sem título, sem comentários e sem nada antes ou depois.";
