@@ -1,4 +1,5 @@
-// Quinto Descrição — função da Cloudflare (Pages Functions) — v1.1.0 (24/12/2026)
+// Quinto Descrição — função da Cloudflare (Pages Functions) — v1.2.0 (24/12/2026)
+// v1.2.0: revisão. Uma segunda leitura compara cada frase com a ficha e tira o que foi inventado, repetido ou vazio.
 // v1.1.0: tamanho do texto (curto, medio, longo; padrão longo) e conferência do texto antes de devolver
 //         (rua, preço, CRECI, fecho, tamanho). Se faltar algo, pede uma segunda versão à IA.
 // Recebe os dados da ficha de UM imóvel (enviados pela extensão Quinto Descrição, no Chrome do
@@ -26,9 +27,9 @@ const SEM_RUA = "DIGITE AQUI O NOME DA RUA";
 
 // Tamanho do texto, em caracteres. O ImobiBrasil tem as mesmas três opções; o padrão da Quinto é o longo.
 const TAMANHOS = {
-  curto: { min: 700, max: 1200, texto: "CURTO, entre 800 e 1.100 caracteres. Junte os itens 2 e 3 num parágrafo só e use só os atributos mais fortes do imóvel." },
-  medio: { min: 1050, max: 1650, texto: "MÉDIO, entre 1.100 e 1.600 caracteres." },
-  longo: { min: 1500, max: 2600, texto: "LONGO, entre 1.700 e 2.300 caracteres. Para chegar lá, use mais dados da ficha, e não mais adjetivos: um parágrafo para os ambientes e a planta, um para o prédio, o lazer e a segurança, um para a localização e o que a ficha diz que há por perto, e um para documentação, financiamento e FGTS, quando a ficha trouxer esses dados. Se a ficha tiver poucos dados, escreva menos, em vez de encher o texto." },
+  curto: { min: 600, max: 1200, texto: "CURTO, entre 800 e 1.100 caracteres. Junte os itens 2 e 3 num parágrafo só e use só os atributos mais fortes do imóvel." },
+  medio: { min: 900, max: 1650, texto: "MÉDIO, entre 1.100 e 1.600 caracteres." },
+  longo: { min: 1100, max: 2600, texto: "LONGO, de até 2.300 caracteres. Use todos os dados da ficha, e não mais adjetivos: um parágrafo para os ambientes e a planta, um para o prédio, o lazer e a segurança, um para a localização e o que a ficha diz que há por perto, e um para documentação, financiamento e FGTS, quando a ficha trouxer esses dados. O tamanho depende dos dados: com poucos dados, o texto certo fica entre 1.200 e 1.600 caracteres. Nunca complete com frase vazia." },
 };
 
 let janela = { inicio: 0, total: 0 };
@@ -47,6 +48,28 @@ const resposta = (obj, status, origem) => new Response(JSON.stringify(obj), { st
 function limpar(s, max) {
   return String(s == null ? "" : s).replace(/[\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max || 600);
 }
+
+// Segunda leitura: compara o rascunho com a ficha, frase por frase.
+const REVISOR = `Você é o revisor dos anúncios da Quinto Imóveis. Você recebe a FICHA de um imóvel e o RASCUNHO do anúncio. Devolva o anúncio corrigido.
+
+Leia o rascunho frase por frase e corrija:
+1. INVENTADO: o que não está na ficha sai. Exemplos: dizer que um ambiente se liga a outro, que é amplo, silencioso, reformado ou arejado, ou como o prédio funciona, quando a ficha não diz. Uma consequência óbvia do dado pode ficar (sol da manhã: luz natural ao acordar).
+2. VAZIO: frase que serve para qualquer imóvel sai inteira. Exemplos que devem sair: "Os quartos oferecem os espaços de descanso previstos na planta", "Esses itens atendem à chegada e à saída dos moradores", "Esses dados permitem analisar a compra", "informação importante para organizar sua rotina".
+3. REPETIDO: cada dado aparece uma vez. Se o mesmo dado está em dois parágrafos, deixe onde ele rende mais. Só podem repetir: o preço, o bairro, a cidade e o principal diferencial, na frase final. Não cite "ótima incidência de sol" e "sol da manhã" como se fossem duas coisas.
+4. PORTUGUÊS: gramática, vírgulas, concordância e regência certas. Frases que um corretor falaria a um cliente, sem palavra faltando. Escreva "separar a área de estar da área de refeições", e não "organizar estar e refeições".
+5. CONTAS E NÚMEROS: iguais aos da ficha.
+
+Não acrescente dado novo e não troque o que já está bom. Mantenha:
+- a ordem dos assuntos e os parágrafos curtos, separados por linha em branco;
+- a primeira frase com tipo, quartos, área, bairro, cidade e preço;
+- o nome da rua, uma vez, se estiver no rascunho;
+- preço, IPTU, condomínio e a soma mensal;
+- a frase com Corretor Antônio Quinto | CRECI-RJ 040171, sem mudar nada;
+- a oferta do comparativo de preço por m2;
+- o final: Agende sua visita agora mesmo.
+Não cite o nome do condomínio ou do edifício, número do prédio, bloco nem CEP. Não use perguntas, emoji, asterisco, travessão nem aspas curvas. Nunca mencione a ficha, o rascunho ou a revisão.
+Se o texto ficar mais curto depois da revisão, está certo.
+Responda só com o texto final.`;
 
 const simples = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 // Confere o texto e devolve a lista do que está faltando (vazia = tudo certo).
@@ -115,11 +138,11 @@ export async function onRequestPost({ request, env }) {
   const ficha = "FICHA DE CADASTRO DESTE IMÓVEL (código " + limpar(e.codigo, 20) + "):\n"
     + Object.entries(campos).map(([k, v]) => k + ": " + v).join("\n");
 
-  const pedir = async (entrada) => {
+  const pedir = async (instrucao, entrada) => {
     const r = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + env.OPENAI_API_KEY },
-      body: JSON.stringify({ model: env.MODELO || MODELO_PADRAO, store: false, instructions: instrucoes, input: entrada, max_output_tokens: 5000 }),
+      body: JSON.stringify({ model: env.MODELO || MODELO_PADRAO, store: false, instructions: instrucao, input: entrada, max_output_tokens: 5000 }),
     });
     const dados = await r.json().catch(() => null);
     if (!r.ok) return { erro: "ia_" + r.status };
@@ -131,11 +154,19 @@ export async function onRequestPost({ request, env }) {
     return texto.length < 200 ? { erro: "texto_curto" } : { texto };
   };
 
-  let melhor = await pedir(ficha);
-  if (melhor.erro) return resposta({ ok: false, erro: melhor.erro }, 502, origem);
-  let faltas = conferir(melhor.texto, rua, campos, tam);
+  const rascunho = await pedir(instrucoes, ficha);
+  if (rascunho.erro) return resposta({ ok: false, erro: rascunho.erro }, 502, origem);
+  // revisão; se ela falhar, vale o rascunho
+  const revisar = (texto, faltas) => pedir(REVISOR, ficha
+    + "\nPeríodo do IPTU: " + iptu + (rua !== SEM_RUA ? "\nRua: " + rua : "")
+    + "\n\nTAMANHO MÁXIMO: " + tam.max + " caracteres."
+    + (faltas && faltas.length ? "\n\nNA REVISÃO ANTERIOR FALTOU (acrescente ou corrija): " + faltas.join("; ") + "." : "")
+    + "\n\nRASCUNHO:\n" + texto);
+  let melhor = rascunho, faltas = conferir(rascunho.texto, rua, campos, tam);
+  const rev = await revisar(rascunho.texto, faltas);
+  if (!rev.erro) { melhor = rev; faltas = conferir(rev.texto, rua, campos, tam); }
   if (faltas.length) {
-    const outra = await pedir(ficha + "\n\nUMA VERSÃO ANTERIOR FOI RECUSADA. Escreva de novo, seguindo todas as regras. Na versão recusada faltou: " + faltas.join("; ") + ".\n\nVERSÃO RECUSADA:\n" + melhor.texto);
+    const outra = await revisar(melhor.texto, faltas);
     if (!outra.erro) {
       const f2 = conferir(outra.texto, rua, campos, tam);
       if (f2.length <= faltas.length) { melhor = outra; faltas = f2; }
