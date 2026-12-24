@@ -14,4 +14,4 @@ corretor com login no CRM da Quinto Imóveis.
     (em branco conta como ANUAL).
 - Não coloque chaves, senhas nem dados de clientes aqui: o arquivo é público.
 
-Atualizado em 23/12/2026: sem o FAQ.
+Atualizado em 23/12/2026: sem o FAQ; R$/m2 do próprio imóvel no lugar do Método Quinto; cada anúncio com palavras próprias; sem a contagem de caracteres no fim.

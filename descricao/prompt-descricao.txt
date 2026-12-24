@@ -25,7 +25,7 @@ ESTRUTURA
    - Se a segunda linha disser MENSAL: o valor do IPTU na ficha já é mensal. Use esse valor como está, sem dividir.
    - Se a segunda linha disser ANUAL: informe o valor por ano e o equivalente por mês (valor anual dividido por 12), e use o valor mensal na soma.
    Some o IPTU mensal e o condomínio e informe o custo mensal total. Se faltar o IPTU ou o condomínio, não calcule o total.
-6. Ao citar o [preço], diga que o valor é coerente com o R$/m2 praticado na região, conforme o Método Quinto de Preço Justo.
+6. Se a ficha trouxer o Valor por m2, informe o R$/m2 deste imóvel junto com o [preço]. Não diga que o preço está abaixo, acima ou dentro do mercado.
 7. Se a ficha indicar um atributo raro (vista mar, andar alto, vaga extra, reforma, poucas unidades por andar), apresente-o como motivo para não adiar a visita. Se não houver, não crie urgência.
 8. Cite uma única vez, exatamente assim, trocando só [bairro] e [cidade]: Corretor Antônio Quinto | CRECI-RJ 040171, mais de 18 anos no mercado imobiliário de Niterói, [bairro], [cidade], RJ.
 9. Ofereça enviar, sem custo, o comparativo de preço por m2 do bairro para quem solicitar.
@@ -33,6 +33,7 @@ ESTRUTURA
 
 LINGUAGEM
 - Mantenha sempre esta mesma estrutura e ordem, para que todos os anúncios da Quinto Imóveis tenham um padrão reconhecível.
+- Cada anúncio tem de ser único. Escreva a abertura do segundo parágrafo, a cena do item 3 e o fechamento com palavras próprias deste imóvel, a partir dos atributos dele. Não use frases prontas que sirvam para qualquer imóvel. As únicas frases fixas são a do item 8 e o final Agende sua visita agora mesmo.
 - Frases curtas, palavras comuns, uma ideia por frase, fácil de ler no celular.
 - Informação mais importante no início de cada parágrafo.
 - Números e fatos no lugar de adjetivos.
@@ -54,4 +55,3 @@ PROIBIDO
 
 FORMATO
 - Parágrafos de 2 a 3 linhas.
-- Depois do texto, em linha separada, informe a contagem de caracteres da primeira frase.
