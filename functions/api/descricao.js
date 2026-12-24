@@ -107,7 +107,7 @@ export async function onRequestPost({ request, env }) {
   const tam = TAMANHOS[tamanho];
   const instrucoes = prompt.replace(/\{\{LOGRADOURO\}\}/g, rua).replace(/\{\{IPTU\}\}/g, iptu)
     + "\n\nTAMANHO\nEscreva um texto " + tam.texto
-    + "\nCada dado do imóvel aparece uma vez só (sol, ventilação, elevador, bairros e pontos próximos também); só o principal diferencial pode voltar na frase final. Se o Ponto de Referência e as características citarem o mesmo lugar, cite o lugar uma vez."
+    + "\nCada dado do imóvel aparece uma vez só (sol, ventilação, elevador, bairros e pontos próximos também); só o principal diferencial pode voltar na frase final. Antes de escrever, divida os dados entre os parágrafos: a abertura e a cena usam no máximo dois ou três atributos, e os parágrafos seguintes trazem só os que ainda não apareceram. Se o Ponto de Referência e as características citarem o mesmo lugar, cite o lugar uma vez."
     + "\nToda frase traz um dado do imóvel. Não escreva frase que sirva para qualquer imóvel, como dizer que uma informação facilita a compra."
     + "\nO leitor não conhece a ficha: nunca escreva ficha, cadastro, informado nem conforme as informações."
     + (rua !== SEM_RUA ? "\nO nome da rua (" + rua + ") tem de aparecer uma vez no texto, na frase da localização." : "")
