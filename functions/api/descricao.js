@@ -9,11 +9,14 @@
 //
 // Segurança:
 //   - A chave fica só aqui, como segredo. Nunca vai para o navegador nem para o código.
-//   - Só aceita pedidos da extensão Quinto Descrição (identificador fixo abaixo).
+//   - Só aceita pedidos da extensão Quinto Descrição (identificador fixo abaixo) e das páginas
+//     do próprio quinto-geo.pages.dev (para testes).
 //   - Não guarda nada: a ficha entra, o texto sai. Pedidos à OpenAI com store: false.
 //   - Limite de tamanho por pedido e de pedidos por minuto.
 
 const EXTENSAO = "chrome-extension://nemehicdjmhlpdehnlbglbmgooomaill";
+// Testes do próprio site (só páginas publicadas em quinto-geo.pages.dev, que são do Antônio).
+const ORIGENS = [EXTENSAO, "https://quinto-geo.pages.dev"];
 const MODELO_PADRAO = "gpt-5.6-luna";
 const LIMITE_CORPO = 24 * 1024;
 const POR_MINUTO = 20;
@@ -23,7 +26,7 @@ let janela = { inicio: 0, total: 0 };
 
 function cabecalhos(origem) {
   return {
-    "Access-Control-Allow-Origin": origem === EXTENSAO ? EXTENSAO : "null",
+    "Access-Control-Allow-Origin": ORIGENS.includes(origem) ? origem : "null",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Cache-Control": "no-store",
@@ -42,7 +45,7 @@ export async function onRequestOptions({ request }) {
 
 export async function onRequestPost({ request, env }) {
   const origem = request.headers.get("Origin") || "";
-  if (origem !== EXTENSAO) return resposta({ ok: false, erro: "origem_nao_autorizada" }, 403, origem);
+  if (!ORIGENS.includes(origem)) return resposta({ ok: false, erro: "origem_nao_autorizada" }, 403, origem);
   if (!env.OPENAI_API_KEY) return resposta({ ok: false, erro: "sem_chave" }, 503, origem);
 
   const agora = Date.now();
