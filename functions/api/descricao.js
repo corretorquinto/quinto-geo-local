@@ -29,7 +29,7 @@ const SEM_RUA = "DIGITE AQUI O NOME DA RUA";
 const TAMANHOS = {
   curto: { min: 600, max: 1200, texto: "CURTO, entre 800 e 1.100 caracteres. Junte os itens 2 e 3 num parágrafo só e use só os atributos mais fortes do imóvel." },
   medio: { min: 900, max: 1650, texto: "MÉDIO, entre 1.100 e 1.600 caracteres." },
-  longo: { min: 1100, max: 2600, texto: "LONGO, de até 2.300 caracteres. Use todos os dados da ficha, e não mais adjetivos: um parágrafo para os ambientes e a planta, um para o prédio, o lazer e a segurança, um para a localização e o que a ficha diz que há por perto, e um para documentação, financiamento e FGTS, quando a ficha trouxer esses dados. O tamanho depende dos dados: com poucos dados, o texto certo fica entre 1.200 e 1.600 caracteres. Nunca complete com frase vazia." },
+  longo: { min: 1250, max: 2600, texto: "LONGO, de até 2.300 caracteres. Use todos os dados da ficha, e não mais adjetivos: um parágrafo para os ambientes e a planta, um para o prédio, o lazer e a segurança, um para a localização e o que a ficha diz que há por perto, e um para documentação, financiamento e FGTS, quando a ficha trouxer esses dados. O tamanho depende dos dados: com poucos dados, o texto certo fica entre 1.300 e 1.700 caracteres. Nunca complete com frase vazia." },
 };
 
 let janela = { inicio: 0, total: 0 };
@@ -52,23 +52,28 @@ function limpar(s, max) {
 // Segunda leitura: compara o rascunho com a ficha, frase por frase.
 const REVISOR = `Você é o revisor dos anúncios da Quinto Imóveis. Você recebe a FICHA de um imóvel e o RASCUNHO do anúncio. Devolva o anúncio corrigido.
 
-Leia o rascunho frase por frase e corrija:
-1. INVENTADO: o que não está na ficha sai. Exemplos: dizer que um ambiente se liga a outro, que é amplo, silencioso, reformado ou arejado, ou como o prédio funciona, quando a ficha não diz. Uma consequência óbvia do dado pode ficar (sol da manhã: luz natural ao acordar).
-2. VAZIO: frase que serve para qualquer imóvel sai inteira. Exemplos que devem sair: "Os quartos oferecem os espaços de descanso previstos na planta", "Esses itens atendem à chegada e à saída dos moradores", "Esses dados permitem analisar a compra", "informação importante para organizar sua rotina".
-3. REPETIDO: cada dado aparece uma vez. Se o mesmo dado está em dois parágrafos, deixe onde ele rende mais. Só podem repetir: o preço, o bairro, a cidade e o principal diferencial, na frase final. Não cite "ótima incidência de sol" e "sol da manhã" como se fossem duas coisas.
-4. PORTUGUÊS: gramática, vírgulas, concordância e regência certas. Frases que um corretor falaria a um cliente, sem palavra faltando. Escreva "separar a área de estar da área de refeições", e não "organizar estar e refeições".
-5. CONTAS E NÚMEROS: iguais aos da ficha.
+O QUE FAZ ESTE ANÚNCIO VENDER, E TEM DE CONTINUAR
+- O segundo parágrafo fala com o leitor (você, sua família) e liga o melhor atributo do imóvel a um ganho real: conforto, praticidade, segurança.
+- Uma cena curta da rotina faz o leitor se imaginar morando ali (acordar, cozinhar, receber a família, trabalhar em casa, chegar da rua).
+- Cada dado vem com o que ele muda na vida de quem mora. Exemplo: "Com portaria 24h, sempre há alguém na entrada quando você chega tarde."
+Seu trabalho é corrigir, e não enxugar: não transforme o texto numa lista de dados. O texto final tem tamanho parecido com o do rascunho.
 
-Não acrescente dado novo e não troque o que já está bom. Mantenha:
-- a ordem dos assuntos e os parágrafos curtos, separados por linha em branco;
+LEIA FRASE POR FRASE E CORRIJA
+1. INVENTADO: fato que não está na ficha sai ou é trocado por um que está. Exemplos de invenção: um ambiente ligado a outro, amplo, silencioso, reformado, vista, distância. O ganho óbvio de um dado não é invenção: sol da manhã dá luz natural ao acordar; ventilação cruzada deixa o apartamento mais fresco; a dependência completa pode virar escritório ou quarto de apoio.
+2. VAZIO: frase sem dado do imóvel e sem ganho real para quem mora é trocada por uma que tenha os dois; se não houver dado, sai. Exemplos de frase vazia: "Os quartos oferecem os espaços de descanso previstos na planta", "Esses itens atendem à chegada e à saída dos moradores", "Esses dados permitem analisar a compra", "O andar alto completa a configuração".
+3. REPETIDO: cada dado é contado uma vez, no lugar em que rende mais. Podem voltar: o preço, o bairro, a cidade e, na frase final, o principal diferencial. "Ótima incidência de sol" e "sol da manhã" são o mesmo dado.
+4. PORTUGUÊS: gramática, vírgulas, concordância e regência certas, com frases que um corretor falaria a um cliente. Escreva "separar a área de estar da área de refeições", e não "organizar estar e refeições". Toda frase tem verbo principal. Uma vaga na escritura, e não 01 (uma) vaga.
+5. NÚMEROS: iguais aos da ficha.
+
+MANTENHA
+- a ordem dos assuntos e os parágrafos de 2 a 3 frases, separados por linha em branco;
 - a primeira frase com tipo, quartos, área, bairro, cidade e preço;
 - o nome da rua, uma vez, se estiver no rascunho;
-- preço, IPTU, condomínio e a soma mensal;
-- a frase com Corretor Antônio Quinto | CRECI-RJ 040171, sem mudar nada;
-- a oferta do comparativo de preço por m2;
+- preço, IPTU, condomínio e a soma mensal, quando houver;
+- esta frase inteira, igual à do rascunho: Corretor Antônio Quinto | CRECI-RJ 040171, mais de 18 anos no mercado imobiliário de Niterói, [bairro], [cidade], RJ.
+- a oferta de enviar sem custo o comparativo de preço por m2;
 - o final: Agende sua visita agora mesmo.
 Não cite o nome do condomínio ou do edifício, número do prédio, bloco nem CEP. Não use perguntas, emoji, asterisco, travessão nem aspas curvas. Nunca mencione a ficha, o rascunho ou a revisão.
-Se o texto ficar mais curto depois da revisão, está certo.
 Responda só com o texto final.`;
 
 const simples = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -81,11 +86,12 @@ function conferir(texto, rua, campos, tam) {
   }
   const preco = String(campos["Preço de venda"] || "").replace(/[^\d,]/g, "").replace(/,00$/, "");
   if (preco && !texto.replace(/[^\d,]/g, "").includes(preco)) faltas.push("o preço de venda (" + campos["Preço de venda"] + ")");
-  if (!/040171/.test(texto)) faltas.push("a frase do item 8, com o CRECI-RJ 040171");
+  if (!/Corretor Ant[ôo]nio Quinto \| CRECI-RJ 040171, mais de 18 anos no mercado/.test(texto)) faltas.push("a frase inteira: Corretor Antônio Quinto | CRECI-RJ 040171, mais de 18 anos no mercado imobiliário de Niterói, " + (campos["Bairro"] || "") + ", " + (campos["Cidade"] || "Niterói") + ", RJ.");
+  if (!/\bvocê\b|sua família|seus? /i.test(texto.split(/\n\s*\n/).slice(1, 4).join(" "))) faltas.push("falar com o leitor (você, sua família) no segundo parágrafo e trazer uma cena da rotina");
   if (!/Agende sua visita agora mesmo\.?\s*$/i.test(texto)) faltas.push("o final Agende sua visita agora mesmo.");
   if (/\bficha\b|\bcadastr|conforme (as )?informa|\binformad[oa]s?\b/i.test(texto)) faltas.push("falar só do imóvel: o texto citou a ficha ou o cadastro");
   if (/\?/.test(texto) && (texto.match(/\?/g) || []).length >= 2) faltas.push("tirar as perguntas do texto");
-  if (texto.length < tam.min) faltas.push("mais dados da ficha: o texto ficou curto demais (" + texto.length + " caracteres)");
+  if (texto.length < tam.min) faltas.push("mais dados da ficha: o texto ficou curto demais (" + texto.length + " caracteres); ligue mais dados a ganhos reais para quem mora");
   if (texto.length > tam.max) faltas.push("concisão: o texto ficou longo demais (" + texto.length + " caracteres)");
   return faltas;
 }
