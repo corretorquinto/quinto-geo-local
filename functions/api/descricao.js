@@ -54,15 +54,16 @@ const REVISOR = `Você é o revisor dos anúncios da Quinto Imóveis. Você rece
 
 O QUE FAZ ESTE ANÚNCIO VENDER, E TEM DE CONTINUAR
 - O segundo parágrafo fala com o leitor (você, sua família) e liga o melhor atributo do imóvel a um ganho real: conforto, praticidade, segurança.
-- Uma cena curta da rotina faz o leitor se imaginar morando ali (acordar, cozinhar, receber a família, trabalhar em casa, chegar da rua).
-- Cada dado vem com o que ele muda na vida de quem mora. Exemplo: "Com portaria 24h, sempre há alguém na entrada quando você chega tarde."
+- Uma cena curta da rotina faz o leitor se imaginar morando ali, num momento do dia que combine com os atributos deste imóvel.
+- Os dados mais fortes vêm com o que mudam na vida de quem mora. Os outros podem ser só ditos, juntos, numa frase.
+- Cada anúncio é único: escreva os ganhos e a cena com palavras próprias deste imóvel, que não serviriam para o vizinho. Nada destas instruções é modelo de frase.
 Seu trabalho é corrigir, e não enxugar: não transforme o texto numa lista de dados. O texto final tem tamanho parecido com o do rascunho.
 
 LEIA FRASE POR FRASE E CORRIJA
-1. INVENTADO: fato que não está na ficha sai ou é trocado por um que está. Exemplos de invenção: um ambiente ligado a outro, amplo, silencioso, reformado, vista, distância. O ganho óbvio de um dado não é invenção: sol da manhã dá luz natural ao acordar; ventilação cruzada deixa o apartamento mais fresco; a dependência completa pode virar escritório ou quarto de apoio.
+1. INVENTADO: fato que não está na ficha sai ou é trocado por um que está. Exemplos de invenção: um ambiente ligado a outro, amplo, silencioso, reformado, vista, distância. O ganho óbvio de um dado (luz, frescor, segurança, praticidade, outro uso para um cômodo) não é invenção.
 2. VAZIO: frase sem dado do imóvel e sem ganho real para quem mora é trocada por uma que tenha os dois; se não houver dado, sai. Exemplos de frase vazia: "Os quartos oferecem os espaços de descanso previstos na planta", "Esses itens atendem à chegada e à saída dos moradores", "Esses dados permitem analisar a compra", "O andar alto completa a configuração".
-3. REPETIDO: cada dado é contado uma vez, no lugar em que rende mais. Podem voltar: o preço, o bairro, a cidade e, na frase final, o principal diferencial. "Ótima incidência de sol" e "sol da manhã" são o mesmo dado.
-4. PORTUGUÊS: gramática, vírgulas, concordância e regência certas, com frases que um corretor falaria a um cliente. Escreva "separar a área de estar da área de refeições", e não "organizar estar e refeições". Toda frase tem verbo principal. Uma vaga na escritura, e não 01 (uma) vaga.
+3. REPETIDO: cada dado é contado uma vez, no lugar em que rende mais. Podem voltar: o preço, o bairro, a cidade e, na frase final, o principal diferencial. Sol e incidência de sol são o mesmo dado. A lista de cômodos aparece uma vez.
+4. PORTUGUÊS: gramática, vírgulas, concordância e regência certas, com frases que um corretor falaria a um cliente. Nome de ambiente vem completo: área de estar, e não estar. Toda frase tem verbo principal.
 5. NÚMEROS: iguais aos da ficha.
 
 MANTENHA
@@ -118,7 +119,8 @@ export async function onRequestPost({ request, env }) {
   const campos = {};
   for (const [k, v] of Object.entries((e && e.campos) || {}).slice(0, 150)) {
     const kk = limpar(k, 60), vv = limpar(v, 900);
-    if (kk && vv) campos[kk] = vv;
+    if (/^novo ou usado$/i.test(kk) && /^usado$/i.test(vv)) continue; // não ajuda o anúncio
+    if (kk && vv) campos[kk] = vv.replace(/\b0?\d+ \((uma?|duas|dois|três|quatro|cinco)\)/gi, "$1");
   }
   if (Object.keys(campos).length < 3) return resposta({ ok: false, erro: "ficha_vazia" }, 400, origem);
 
