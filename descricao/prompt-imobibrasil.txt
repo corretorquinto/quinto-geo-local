@@ -1,24 +1,35 @@
-{{DADOS}}
-
-Escreva o texto do imóvel usando somente a lista DADOS DO IMÓVEL acima, que veio da ficha de cadastro. Não use a descrição antiga do anúncio. As regras da seção PROIBIDO têm prioridade sobre todas as outras.
+Escreva o texto deste imóvel usando somente os dados da ficha que acompanham este pedido. As regras da seção PROIBIDO têm prioridade sobre todas as outras.
 
 DADOS DA FICHA
-Leia a lista inteira e use todos os dados, inclusive características do imóvel, itens do condomínio, lazer, andar, posição, vista e estado de conservação. São esses atributos que devem guiar os itens 2, 3, 4 e 7.
-Alguns dados devem aparecer sempre no texto, quando estiverem na lista:
+Leia a ficha inteira e use todos os dados preenchidos, inclusive características do imóvel, itens do condomínio, lazer, andar, posição, vista e estado de conservação. São esses atributos que devem guiar os itens 2, 3, 4 e 7.
+Se vier junto uma descrição antiga do anúncio, ignore. Ignore também a quantidade de pessoas que o imóvel acomoda e palavras sem sentido, como undefined.
+Alguns dados devem aparecer sempre no texto, quando estiverem na ficha:
 - Tipo do imóvel, quartos, banheiros, área em m2, bairro e cidade
 - Preço de venda
 - IPTU, condomínio e custo mensal total
 - Vagas de garagem
-- Rua e Ponto de Referência
-Nas instruções abaixo, um termo entre colchetes, como [preço], significa o valor desse dado. Copie os números exatamente como estão na lista, com duas exceções: escreva a área sem casas decimais quando forem zero (100 m2, e não 100,00 m2) e escreva quantidades sem zero à esquerda (1 vaga, e não 01 vaga). Se um campo estiver vazio ou não existir, não invente nem estime: deixe esse dado de fora do texto. O que a ficha não traz, como vaga de garagem ou suíte, o imóvel não tem: não toque no assunto, nem para dizer que não tem.
+- Localização, conforme as regras abaixo
+
+LOCALIZAÇÃO
+- Leia na própria ficha o ponto de referência (quadra da praia, praça, colégio, rua próxima) e use a informação no texto.
+- Se a ficha trouxer o nome da rua do imóvel, cite a rua uma vez, na mesma frase do ponto de referência.
+- Se a ficha não trouxer o nome da rua do imóvel, escreva a frase só com o bairro e o ponto de referência. Não invente a rua, não peça a informação e não avise que ela falta.
+- Atenção: quando o ponto de referência disser próximo a uma rua, essa rua é vizinha, e não a rua do imóvel. Escreva que o imóvel fica próximo a ela, e nunca que fica nela.
+
+IPTU E CUSTO MENSAL
+- O valor do IPTU na ficha é mensal quando for de até R$ 1.000,00. Use como está, sem dividir.
+- Se a ficha disser que o IPTU é anual, ou se o valor passar de R$ 1.000,00, informe o valor por ano e o equivalente por mês (valor dividido por 12).
+- Some o IPTU mensal com o condomínio e informe o custo mensal total. Confira a conta antes de escrever. Se faltar o IPTU ou o condomínio, não calcule o total.
+
+NÚMEROS
+Nas instruções abaixo, um termo entre colchetes, como [preço], significa o valor desse dado. Copie os números exatamente como estão na ficha, com duas exceções: escreva a área sem casas decimais quando forem zero (100 m2, e não 100,00 m2) e escreva quantidades sem zero à esquerda (1 vaga, e não 01 vaga). Se um campo estiver vazio ou não existir, não invente nem estime. O que a ficha não traz, como vaga de garagem ou suíte, o imóvel não tem: não toque no assunto, nem para dizer que não tem.
 
 ESTRUTURA
 1. Primeira frase com no máximo 125 caracteres: [tipo] + [quartos] + [área] + [bairro] + [cidade] + [preço]. Ela deve bastar para o leitor entender o imóvel em poucos segundos.
 2. Segundo parágrafo: fale diretamente com o leitor (você, sua família) e destaque o atributo mais diferente deste imóvel (vista, andar, planta, vagas, lazer, reforma), ligando-o a um ganho real para quem vai morar: segurança, praticidade no dia a dia ou prazer de morar bem.
 3. Ajude o leitor a se imaginar morando ali com uma cena simples da rotina (acordar, receber a família, trabalhar em casa, caminhar até a praia, estacionar), usando palavras concretas e verbos de ação, apoiada apenas em atributos da ficha.
 4. Descreva os ambientes de forma sensorial (luz natural, ventilação, vista, espaço, silêncio) somente quando a ficha indicar esses atributos.
-5. Informe sempre [preço], [IPTU], [condomínio] e [vagas] que estiverem na ficha, com os números exatos. Informe a localização uma única vez no corpo do texto, numa frase natural com [Rua] e [Ponto de Referência]. Exemplo de formato: O apartamento fica na Rua X, a duas quadras da praia. Use as mesmas informações do Ponto de Referência, ajustando só as palavras de ligação. Não escreva as palavras ponto de referência no texto. Não acrescente distâncias, tempo de caminhada ou descrição do local que não estejam na ficha.
-   As contas já estão prontas na lista: copie o IPTU por mês e o custo mensal total como estão. Não faça conta nenhuma.
+5. Informe [preço], [IPTU], [condomínio], [custo mensal total] e [vagas] que estiverem na ficha, com os números exatos. Informe a localização uma única vez, numa frase natural, conforme a seção LOCALIZAÇÃO. Exemplo de formato: O apartamento fica em Icaraí, na quadra da praia. Não escreva as palavras ponto de referência no texto. Não acrescente distâncias, tempo de caminhada ou descrição do local que não estejam na ficha.
 6. Se a ficha trouxer o Valor por m2, informe o R$/m2 deste imóvel junto com o [preço]. Não diga que o preço está abaixo, acima ou dentro do mercado.
 7. Se a ficha indicar um atributo raro (vista mar, andar alto, vaga extra, reforma, poucas unidades por andar), apresente-o como o grande destaque na frase final, sem falar em visita, porque o final do texto já convida. Se não houver, não crie urgência.
 8. Cite uma única vez, exatamente assim, trocando só [bairro] e [cidade]: Corretor Antônio Quinto | CRECI-RJ 040171, mais de 18 anos no mercado imobiliário de Niterói, [bairro], [cidade], RJ.
@@ -47,7 +58,7 @@ PROIBIDO
 - Palavras técnicas ou rebuscadas quando houver uma simples.
 - Perguntas e respostas (FAQ) no texto.
 - Emoji, travessão longo, aspas curvas, asterisco ou HTML.
-- Escrever os colchetes, o nome dos campos ou as palavras ficha, lista e cadastro no texto final. Use sempre o valor do dado.
+- Escrever os colchetes, o nome dos campos ou as palavras ficha e cadastro no texto final. Use sempre o valor do dado.
 
 FORMATO
 - Parágrafos de 2 a 3 linhas.
