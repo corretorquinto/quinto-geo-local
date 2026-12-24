@@ -65,7 +65,7 @@ LEIA FRASE POR FRASE E CORRIJA
 1. INVENTADO: fato que não está na ficha sai ou é trocado por um que está. O que a ficha não traz (vaga, suíte, varanda, lazer etc.), o imóvel não tem: não toque no assunto, nem para dizer que não tem. Exemplos de invenção: um ambiente ligado a outro, amplo, silencioso, reformado, vista, distância. O ganho óbvio de um dado (luz, frescor, segurança, praticidade, outro uso para um cômodo) não é invenção.
 2. VAZIO: frase sem dado do imóvel e sem ganho real para quem mora é trocada por uma que tenha os dois; se não houver dado, sai. Exemplos de frase vazia: "Os quartos oferecem os espaços de descanso previstos na planta", "Esses itens atendem à chegada e à saída dos moradores", "Esses dados permitem analisar a compra", "O andar alto completa a configuração".
 3. REPETIDO: cada dado é contado uma vez, no lugar em que rende mais. Podem voltar: o preço, o bairro, a cidade e, na frase final, o principal diferencial. Sol e incidência de sol são o mesmo dado. A lista de cômodos aparece uma vez.
-4. PORTUGUÊS: gramática, vírgulas, concordância e regência certas, com frases que um corretor falaria a um cliente. Nome de ambiente vem completo: área de estar, e não estar. Toda frase tem verbo principal.
+4. PORTUGUÊS: gramática, vírgulas, concordância e regência certas, com frases que um corretor falaria a um cliente. Nome de ambiente vem completo: área de estar, e não estar. Toda frase tem verbo principal e faz sentido na vida real (ninguém organiza o dia na área de serviço). A penúltima frase fala do melhor do imóvel, sem falar em visita, porque a última já convida.
 5. NÚMEROS: iguais aos da ficha.
 
 MANTENHA
@@ -89,6 +89,19 @@ const ITENS = [
   ["closet", /\bclosets?\b/], ["dependência", /\bdependencias?\b/], ["terraço", /\bterracos?\b/], ["FGTS", /\bfgts\b/], ["financiamento", /\bfinancia\w*\b/],
   ["permuta", /\bpermuta\b/], ["reforma", /\breformad[oa]s?\b/], ["quintal", /\bquintal\b/], ["armários", /\barmarios?\b/],
 ];
+
+// Dados que apareceram em mais de um parágrafo: vão como aviso para a revisão.
+const UMA_VEZ = [["cozinha", /\bcozinha\b/], ["área de serviço", /\barea de servico\b/], ["dependência completa", /\bdependencia completa\b/], ["banheiro", /\bbanheiros?\b/],
+  ["elevador", /\belevador(es)?\b/], ["portaria", /\bportaria\b/], ["documentação", /\bdocumentacao\b/], ["financiamento", /\bfinanciamento\b/], ["varanda", /\bvarand\w*\b/], ["mobília", /\bmobiliad[oa]\b/]];
+function repetidos(texto) {
+  const ps = texto.split(/\n\s*\n/).slice(0, -1).map(simples);
+  const r = UMA_VEZ.filter(([, re]) => ps.filter((x) => re.test(x)).length > 1).map(([n]) => n);
+  return r.length ? ["contar uma vez só, num parágrafo só: " + r.join(", ")] : [];
+}
+// Pequenos consertos certos de português.
+const consertar = (t) => t
+  .replace(/,\s+((?:uma|duas|três|quatro|cinco|seis|\d+)\s+(?:quadras?|metros|minutos)\b)/gi, ", a $1")
+  .replace(/\bCampo São Bento\b/g, "Campo de São Bento");
 
 // Confere o texto e devolve a lista do que está faltando (vazia = tudo certo).
 function conferir(texto, rua, campos, tam) {
@@ -181,6 +194,7 @@ export async function onRequestPost({ request, env }) {
       if (item.type === "message") for (const p of item.content || []) if (p.type === "output_text" && p.text) texto += p.text;
     }
     texto = texto.replace(/\*+/g, "").replace(/\s[—–]\s/g, ", ").replace(/[“”]/g, '"').replace(/\n{3,}/g, "\n\n").trim();
+    texto = consertar(texto);
     return texto.length < 200 ? { erro: "texto_curto" } : { texto };
   };
 
@@ -193,7 +207,7 @@ export async function onRequestPost({ request, env }) {
     + (faltas && faltas.length ? "\n\nNA REVISÃO ANTERIOR FALTOU (acrescente ou corrija): " + faltas.join("; ") + "." : "")
     + "\n\nRASCUNHO:\n" + texto);
   let melhor = rascunho, faltas = conferir(rascunho.texto, rua, campos, tam);
-  const rev = sobra() > 5000 ? await revisar(rascunho.texto, faltas) : { erro: "sem_tempo" };
+  const rev = sobra() > 5000 ? await revisar(rascunho.texto, [...faltas, ...repetidos(rascunho.texto)]) : { erro: "sem_tempo" };
   if (!rev.erro) { melhor = rev; faltas = conferir(rev.texto, rua, campos, tam); }
   if (faltas.length && sobra() > 11000) {
     const outra = await revisar(melhor.texto, faltas);
